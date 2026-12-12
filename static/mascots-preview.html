@@ -1,44 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<title>Fire Extinguisher mascots — preview</title>
-<link rel="stylesheet" href="mascots.css">
-<style>
-  body { font-family: Nunito, system-ui, sans-serif; color: #14121a; background: #fff; margin: 24px; }
-  h2 { margin: 28px 0 10px; font-size: 18px; }
-  .row { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-end; }
-  .cell { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px; border-radius: 14px; background: #F6F7FB; }
-  .cell small { font-size: 11px; color: #555; }
-  table { border-collapse: collapse; }
-  td, th { padding: 6px 8px; text-align: center; font-size: 11px; vertical-align: bottom; }
-  .scenes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
-  .scenes h3 { margin: 0 0 6px; font-size: 13px; }
-</style>
-</head>
-<body>
-<h1>Hydro &amp; Ember</h1>
-<h2>Hydro poses</h2><div class="row" id="poses"></div>
-<h2>Hydro colors</h2><div class="row" id="colors"></div>
-<h2>Ember stage × mood</h2><table id="grid"></table>
-<h2>Scenes</h2><div class="scenes" id="scenes"></div>
-<script src="mascots.js"></script>
-<script>
-  var $ = function (id) { return document.getElementById(id); };
-  FE.poses.forEach(function (p) { $('poses').insertAdjacentHTML('beforeend', '<div class="cell">' + FE.hydro(p, 110) + '<small>' + p + '</small></div>'); });
-  ['#2F6BFF', '#E8412C', '#18A46B', '#7A4CFF'].forEach(function (c) { $('colors').insertAdjacentHTML('beforeend', '<div class="cell">' + FE.hydro('wave', 80, c) + '<small>' + c + '</small></div>'); });
-  var g = '<tr><th></th>' + FE.moods.map(function (m) { return '<th>' + m + '</th>'; }).join('') + '</tr>';
-  FE.stages.forEach(function (s) {
-    g += '<tr><th>' + s + '</th>' + FE.moods.map(function (m) { return '<td>' + FE.ember(s, m, 64) + '</td>'; }).join('') + '</tr>';
-  });
-  $('grid').innerHTML = g;
-  FE.scenes.forEach(function (n) {
-    var d = document.createElement('div');
-    d.innerHTML = '<h3>' + n + '</h3><div></div>';
-    $('scenes').appendChild(d);
-    FE.mount(d.lastChild, n, {});
-  });
-  [0, 1, 2, 3, 4, 5, 'done', 'catch'].forEach(function (l) { console.log('level', l, '->', FE.levelScene(l)); });
-</script>
-</body>
-</html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fire Extinguisher mascots: preview</title>
+<style>body{font-family:system-ui,sans-serif;background:#EEF3FB;margin:0;padding:24px;color:#131933}h2{margin:24px 0 8px}
+.g{display:flex;flex-wrap:wrap;gap:14px}.c{background:#fff;border-radius:18px;padding:10px;width:150px;text-align:center;font-size:13px}.c div{height:150px}.c svg{width:100%;height:100%}</style>
+</head><body><h1>Hydro &amp; Blaze</h1><h2>Hydro (robot) moods</h2><div class="g" id="h"></div><h2>Blaze (flame) levels</h2><div class="g" id="b"></div>
+<script src="mascots.js"></script><script>
+document.getElementById('h').innerHTML=['idle','happy','alert','worried','determined','spray','celebrate','sleep'].map(function(m){return '<div class="c"><div>'+Mascot.hydro(m)+'</div>'+m+'</div>'}).join('');
+document.getElementById('b').innerHTML=[[1,'calm'],[2,'sly'],[3,'angry'],[5,'angry'],[2,'upset'],['out']].map(function(f){return '<div class="c"><div>'+Mascot.blaze(f[0],f[1])+'</div>'+f.join(' · ')+'</div>'}).join('');
+</script></body></html>

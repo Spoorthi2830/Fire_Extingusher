@@ -57,13 +57,13 @@ clients, rent…) get the full ladder. The timings compress automatically for sh
 
 **It never books, pays or logs in as you.** It only sends messages.
 
-## Meet Hydro and Ember
+## Meet Hydro and Blaze
 
-Hydro is your calm co-pilot. Ember is the deadline: a sleepy spark while there's time, a full blaze once it
+Hydro is a small extinguisher robot. Blaze is the deadline: a small calm flame while there's time, a big angry one once it
 passes. Together they show how urgent a task is at a glance. Both are drawn in code as SVG in
 [`static/mascots.js`](static/mascots.js), with no image assets. See every pose at `/static/mascots-preview.html`.
 
-![Hydro's poses and colours, and Ember's stages and moods](docs/images/mascots.png)
+![Hydro's moods and Blaze's levels](docs/images/mascots.png)
 
 ## Commands
 
@@ -98,8 +98,8 @@ passes. Together they show how urgent a task is at a glance. Both are drawn in c
 | [`app/linq.py`](app/linq.py) | Linq partner API v3 client (dry-runs when no key is set) |
 | [`app/redact.py`](app/redact.py) | Strips phone numbers, emails, UPI IDs and buddy codes from anything shown publicly |
 | [`app/db.py`](app/db.py) | SQLite schema and helpers |
-| [`static/index.html`](static/index.html) | Companion page: two phones on desktop, a full-screen app on mobile |
-| [`static/mascots.js`](static/mascots.js) | Hydro and Ember mascots and their animated scenes |
+| [`static/index.html`](static/index.html) | Companion page: one phone on desktop, a full-screen app on mobile; Demo toggle or `?demo=1` plays the escalation |
+| [`static/mascots.js`](static/mascots.js) | Hydro and Blaze mascots and their scenes |
 
 ## API
 
