@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fire Extinguisher — reminders that act</title>
+<meta name="description" content="Fire Extinguisher is an iMessage bot for tasks you can't afford to miss. It escalates from reminder to prep pack to alarm, and runs the Plan B you approved if you still miss it.">
+<meta name="theme-color" content="#FFF8F1">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧯</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FFF8F1;--card:#fff;--ink:#14121a;--mute:#6f6a75;--flame:#F05A3C;--flame2:#FF9A3C;--soft:#FFEDE3;--r:24px;--sh:0 10px 30px rgba(80,40,20,.08),0 2px 6px rgba(80,40,20,.05);
+--g:#2FB86B;--y:#F2B705;--o:#F28C28;--red:#E5383B;--blue:#0A84FF}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.45}
+a{color:inherit}
+.wrap{max-width:480px;margin:0 auto;padding:16px 16px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;margin:4px 4px 14px}
+.top h1{font-size:20px;margin:0;font-weight:900;letter-spacing:-.2px}
+.top small{display:block;color:var(--mute);font-weight:600;font-size:13px}
+.pill{background:var(--card);border-radius:999px;padding:6px 12px;font-weight:800;font-size:14px;box-shadow:var(--sh);white-space:nowrap}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:20px;margin-bottom:16px}
+h2{font-size:19px;margin:0 0 4px;font-weight:900}
+.sub{color:var(--mute);font-size:14px;margin:0 0 14px;font-weight:600}
+/* hero */
+.hero{background:linear-gradient(180deg,#FFE6D6 0%,#FFF4EC 70%,#fff 100%);position:relative;overflow:hidden;padding-bottom:16px}
+.hero .tag{font-weight:900;font-size:24px;line-height:1.15;margin:0 0 4px;letter-spacing:-.3px}
+.hero .tag em{font-style:normal;color:var(--flame)}
+.stage{position:relative;height:230px;display:flex;justify-content:center;align-items:flex-end}
+.bubble{position:absolute;top:8px;right:6px;max-width:58%;background:#fff;border-radius:18px;padding:10px 12px;font-weight:700;font-size:14px;box-shadow:var(--sh);transition:transform .2s}
+.bubble:after{content:"";position:absolute;left:18px;bottom:-8px;border:8px solid transparent;border-top-color:#fff;border-bottom:0}
+.spark{position:absolute;color:#FFB48A;font-size:22px;animation:tw 2.4s ease-in-out infinite}
+.spark.a{left:14px;top:40px}.spark.b{left:40%;top:0;font-size:14px;animation-delay:.8s}.spark.c{right:20px;bottom:30px;font-size:16px;animation-delay:1.5s}
+@keyframes tw{0%,100%{opacity:.3;transform:scale(.8)}50%{opacity:1;transform:scale(1.1)}}
+#sparky{width:150px;height:auto;transform-origin:50% 100%;animation:bob 2.6s ease-in-out infinite;filter:drop-shadow(0 10px 12px rgba(240,90,60,.25))}
+#sparky .body{transform-origin:50% 100%;animation:flick 1.3s ease-in-out infinite alternate}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes flick{0%{transform:scaleY(1) skewX(0)}50%{transform:scaleY(1.03) skewX(-1.5deg)}100%{transform:scaleY(.98) skewX(1.5deg)}}
+#sparky .x{display:none}
+#sparky[data-mood=calm] .calm,#sparky[data-mood=watch] .watch,#sparky[data-mood=alarm] .alarm{display:inline}
+#sparky[data-mood=alarm]{animation:shake .35s linear infinite}
+#sparky[data-mood=alarm] .body path:first-child{fill:#E5383B}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px) rotate(-1deg)}75%{transform:translateX(3px) rotate(1deg)}}
+.shadow{position:absolute;bottom:2px;width:110px;height:14px;border-radius:50%;background:rgba(240,90,60,.15)}
+/* cta */
+.cta{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:60px;border-radius:999px;background:var(--ink);color:#fff;text-decoration:none;font-weight:900;font-size:17px;padding:14px 18px;text-align:center;border:0;cursor:pointer;box-shadow:0 10px 24px rgba(20,18,26,.25);transition:transform .1s}
+.cta:active{transform:scale(.98)}
+.cta[aria-disabled=true]{background:#bdb7c2;box-shadow:none;pointer-events:none}
+.num{text-align:center;color:var(--mute);font-weight:700;font-size:14px;margin:10px 0 0}
+.num b{color:var(--ink)}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.tile{background:var(--card);border-radius:20px;box-shadow:var(--sh);padding:14px 12px}
+.tile .k{font-size:12px;color:var(--mute);font-weight:800}
+.tile .v{font-size:28px;font-weight:900;line-height:1.1;margin-top:4px}
+.tile:nth-child(1) .v{color:var(--flame)}.tile:nth-child(2) .v{color:var(--g)}.tile:nth-child(3) .v{color:var(--red)}
+/* chat */
+.chat{display:flex;flex-direction:column;gap:6px;min-height:60px}
+.msg{max-width:82%;padding:9px 13px;border-radius:20px;font-size:15px;white-space:pre-wrap;word-wrap:break-word;overflow-wrap:anywhere;animation:pop .25s ease-out}
+.msg.user{align-self:flex-end;background:var(--blue);color:#fff;border-bottom-right-radius:6px}
+.msg.bot{align-self:flex-start;background:#E9E9EB;color:#111;border-bottom-left-radius:6px}
+.when{font-size:11px;color:var(--mute);font-weight:700;margin:2px 6px 4px}
+.when.r{align-self:flex-end}
+@keyframes pop{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
+.empty{color:var(--mute);text-align:center;font-weight:700;padding:16px 8px;background:var(--soft);border-radius:16px}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:var(--red);background:#FFE7E4;border-radius:999px;padding:3px 9px;vertical-align:middle;margin-left:6px}
+.live:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--red);animation:tw 1.2s infinite}
+/* brain */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.chip{border:0;background:var(--soft);color:var(--ink);border-radius:999px;padding:8px 12px;font:700 13px Nunito,system-ui,sans-serif;cursor:pointer;text-align:left}
+.chip:hover{background:#FFDCC8}
+textarea{width:100%;min-height:92px;border:2px solid #F1E6DE;border-radius:18px;padding:12px 14px;font:600 16px Nunito,system-ui,sans-serif;resize:vertical;background:#FFFCFA;color:var(--ink)}
+textarea:focus{outline:none;border-color:var(--flame)}
+#brainBtn{margin-top:10px;min-height:52px;font-size:16px}
+#brainBtn[disabled]{opacity:.6;cursor:wait}
+#brainOut{margin-top:14px}
+.err{background:#FFE7E4;color:#9b1c1c;border-radius:14px;padding:10px 12px;font-weight:700;font-size:14px}
+.dots span{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:#888;animation:dd 1s infinite}
+.dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
+@keyframes dd{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.plan{margin-top:14px;border:2px solid #F6ECE5;border-radius:20px;padding:14px}
+.plan h3{margin:0;font-size:16px;font-weight:900}
+.meta{font-size:13px;color:var(--mute);font-weight:700;margin:4px 0 10px}
+.sev{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.4px;margin-left:6px;vertical-align:middle}
+.sev.low{background:#E2F6EA;color:#17834A}.sev.medium{background:#FFF3CC;color:#8a6400}.sev.high{background:#FFE1DD;color:#B3261E}
+.ladder{list-style:none;margin:0;padding:0;position:relative}
+.ladder li{position:relative;padding:0 0 14px 30px;transition:opacity .3s}
+.ladder li:before{content:"";position:absolute;left:8px;top:18px;bottom:-2px;width:2px;background:#EEE3DA}
+.ladder li:last-child:before{display:none}
+.ladder .d{position:absolute;left:0;top:3px;width:18px;height:18px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px currentColor;background:currentColor}
+.ladder li.on .d{animation:ping 1s ease-out 2}
+@keyframes ping{0%{box-shadow:0 0 0 2px currentColor}100%{box-shadow:0 0 0 10px transparent}}
+.ladder .l{font-weight:800;font-size:15px}
+.ladder .w{font-size:13px;color:var(--mute);font-weight:700}
+.ladder.play li{opacity:.35}.ladder.play li.seen{opacity:1}
+.c1{color:var(--g)}.c2{color:var(--y)}.c3{color:var(--o)}.c4{color:var(--red)}.c5{color:#7a1f1f}
+.planb{margin-top:4px;background:#FFF1EC;border-radius:14px;padding:10px 12px;font-size:14px;font-weight:700}
+/* how */
+.how{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-direction:column;gap:10px}
+.how li{display:flex;gap:12px;align-items:flex-start;background:#FFFBF8;border-radius:16px;padding:10px 12px}
+.how .e{font-size:22px;line-height:1}
+.how b{display:block;font-size:15px}
+.how span{font-size:14px;color:var(--mute);font-weight:600}
+.trust{background:var(--ink);color:#fff;border-radius:18px;padding:14px 16px;font-weight:700;font-size:14px;margin-bottom:12px}
+.trust b{color:#FFB48A}
+.cmds{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-weight:700;font-size:14px;color:var(--mute)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--soft);color:var(--ink);border-radius:8px;padding:3px 8px;font-size:13px;font-weight:700}
+footer{text-align:center;color:var(--mute);font-size:13px;font-weight:700;padding:10px 0 0}
+footer p{margin:4px 0}
+footer .priv{font-size:12px;font-weight:600;opacity:.85}
+@media (min-width:960px){
+ .wrap{max-width:1040px;display:grid;grid-template-columns:440px 1fr;gap:0 24px;align-items:start;padding-top:28px}
+ .top,footer{grid-column:1/-1}
+ .colA{position:sticky;top:20px}
+ .stage{height:260px}#sparky{width:170px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header class="top">
+  <div><h1>🧯 Fire Extinguisher</h1><small>Reminders tell you. Fire Extinguisher acts.</small></div>
+  <div class="pill" title="Fires armed so far">🔥 <span id="pillArmed">–</span></div>
+ </header>
+
+ <div class="colA">
+ <section class="card hero" aria-label="Arm your first task">
+  <p class="tag">Reminders tell you.<br><em>Fire Extinguisher acts.</em></p>
+  <p class="sub" style="margin:0">An iMessage bot for the tasks you can't afford to miss. Tell it the deadline and what you'd lose.</p>
+  <div class="stage">
+   <span class="spark a">✦</span><span class="spark b">✦</span><span class="spark c">✦</span>
+   <div class="bubble" id="bubble" aria-live="polite">Hi, I'm Sparky! Text me a deadline. I'll handle the panic.</div>
+   <div class="shadow"></div>
+   <svg id="sparky" data-mood="calm" viewBox="0 0 200 220" role="img" aria-label="Sparky, the flame mascot">
+    <g class="body">
+     <path fill="#F05A3C" d="M100 8C112 40 150 58 166 98c14 36 8 74-16 96-14 13-31 20-50 20s-36-7-50-20C26 172 20 134 34 100c8-20 22-32 28-50 8 14 14 26 24 32-2-26 2-50 14-74z"/>
+     <path fill="#FF9A3C" d="M100 70c8 22 34 36 40 66 6 30-14 60-40 60s-46-30-40-60c4-20 18-28 22-44 6 10 10 16 16 18-2-14 0-28 2-40z" opacity=".55"/>
+    </g>
+    <!-- calm -->
+    <g class="x calm">
+     <circle cx="76" cy="132" r="20" fill="#fff"/><circle cx="124" cy="132" r="20" fill="#fff"/>
+     <circle cx="79" cy="135" r="9" fill="#14121a"/><circle cx="127" cy="135" r="9" fill="#14121a"/>
+     <circle cx="82" cy="131" r="3" fill="#fff"/><circle cx="130" cy="131" r="3" fill="#fff"/>
+     <path d="M88 166q12 10 24 0" stroke="#14121a" stroke-width="4" fill="none" stroke-linecap="round"/>
+     <circle cx="60" cy="160" r="7" fill="#FF8A80" opacity=".6"/><circle cx="140" cy="160" r="7" fill="#FF8A80" opacity=".6"/>
+    </g>
+    <!-- watching -->
+    <g class="x watch">
+     <circle cx="76" cy="132" r="20" fill="#fff"/><circle cx="124" cy="132" r="20" fill="#fff"/>
+     <circle cx="86" cy="130" r="9" fill="#14121a"/><circle cx="134" cy="130" r="9" fill="#14121a"/>
+     <path d="M58 108l34 6M142 108l-34 6" stroke="#14121a" stroke-width="4" stroke-linecap="round"/>
+     <path d="M90 168h20" stroke="#14121a" stroke-width="4" stroke-linecap="round"/>
+    </g>
+    <!-- alarmed -->
+    <g class="x alarm">
+     <circle cx="76" cy="130" r="23" fill="#fff"/><circle cx="124" cy="130" r="23" fill="#fff"/>
+     <circle cx="76" cy="130" r="6" fill="#14121a"/><circle cx="124" cy="130" r="6" fill="#14121a"/>
+     <path d="M56 102l30-8M144 102l-30-8" stroke="#14121a" stroke-width="4" stroke-linecap="round"/>
+     <ellipse cx="100" cy="170" rx="9" ry="11" fill="#14121a"/>
+     <path d="M166 120q6 10 0 16q-6-6 0-16z" fill="#7FD3FF"/>
+    </g>
+   </svg>
+  </div>
+  <a class="cta" id="cta" href="#" aria-disabled="true">Loading…</a>
+  <p class="num" id="num">&nbsp;</p>
+ </section>
+
+ <div class="stats" aria-label="Live stats">
+  <div class="tile"><div class="k">Fires armed</div><div class="v" id="sArmed">–</div></div>
+  <div class="tile"><div class="k">Put out in time</div><div class="v" id="sDone">–</div></div>
+  <div class="tile"><div class="k">Plan B fired</div><div class="v" id="sFired">–</div></div>
+ </div>
+
+ <section class="card" aria-label="Live mirror">
+  <h2>Live mirror <span class="live">LIVE</span></h2>
+  <p class="sub">The last 5 messages with the bot, redacted. Updates every 5s.</p>
+  <div class="chat" id="mirror"><div class="empty">Loading…</div></div>
+ </section>
+ </div>
+
+ <div class="colB">
+ <section class="card" aria-label="Try the brain">
+  <h2>Try the brain</h2>
+  <p class="sub">No iPhone handy? Type a task the way you'd text it, and see what Sparky would plan.</p>
+  <div class="chips" id="chips">
+   <button class="chip" type="button">🚆 Book Tatkal Bengaluru→Hubli for Friday, opens tomorrow 10am. If I miss it I'm stuck.</button>
+   <button class="chip" type="button">⚡ Pay electricity bill by 18th, ₹500 late fee</button>
+   <button class="chip" type="button">🧾 Submit reimbursement claim by Friday 6pm or I lose ₹3200</button>
+  </div>
+  <form id="brainForm">
+   <label for="brainIn" class="sub" style="display:block;margin-bottom:6px">Your task, deadline and what you'd lose</label>
+   <textarea id="brainIn" maxlength="500" placeholder="e.g. Renew passport appointment by Monday 9am or I lose my slot"></textarea>
+   <button class="cta" id="brainBtn" type="submit">🧠 Plan it</button>
+  </form>
+  <div id="brainOut" aria-live="polite"></div>
+ </section>
+
+ <section class="card" aria-label="How it works">
+  <h2>How it works</h2>
+  <p class="sub">It stays quiet until it matters, then escalates. How far depends on what you'd lose.</p>
+  <ul class="how">
+   <li><span class="e">🟢</span><div><b>1. Remind</b><span>A normal text the day before, plus a one-tap calendar invite.</span></div></li>
+   <li><span class="e">🟡</span><div><b>2. Prep pack</b><span>30 min out: links, details and a checklist so you're ready to go.</span></div></li>
+   <li><span class="e">🟠</span><div><b>3. Alarm</b><span>2 min out: a voice memo nudge you can't swipe away.</span></div></li>
+   <li><span class="e">🔴</span><div><b>4. Plan B</b><span>No "done"? It texts your backup buddy, after a veto window. Reply STOP to cancel.</span></div></li>
+   <li><span class="e">🧯</span><div><b>5. Damage control</b><span>Truly missed: next-best options, the late fee, a ready "sorry, here's the fix" note.</span></div></li>
+  </ul>
+  <div class="trust">🔒 <b>What we never do:</b> book, pay, or log in as you. Plan B only runs what you approved in advance.</div>
+  <div class="cmds">Reply <code>done</code><code>snooze 10</code><code>stop</code><code>status</code></div>
+ </section>
+ </div>
+
+ <footer>
+  <p>Built for Merry Shipmas · Linq: One Text Away</p>
+  <p class="priv">We never show phone numbers or emails; the mirror is redacted.</p>
+ </footer>
+</div>
+
+<script>
+(function(){
+ var $=function(id){return document.getElementById(id)};
+ function getJSON(url,opt){
+  return fetch(url,opt).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()});
+ }
+ function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+
+ /* mascot */
+ var sparky=$('sparky'),bubble=$('bubble');
+ function mood(level,say){
+  var m=level>=4?'alarm':level>=2?'watch':'calm';
+  sparky.setAttribute('data-mood',m);
+  if(say)bubble.textContent=say;
+ }
+
+ /* config / CTA */
+ var cta=$('cta'),num=$('num');
+ function setCTA(cfg){
+  var n=(cfg&&cfg.linq_number)||'';
+  var link=(cfg&&cfg.sms_link)||(n?'sms:'+n+'&body=START':'');
+  if(link){
+   cta.href=link;cta.removeAttribute('aria-disabled');
+   cta.textContent='🧯 Text START to arm your first task';
+  }else{
+   cta.href='#';cta.setAttribute('aria-disabled','true');
+   cta.textContent='🧯 Number coming soon';
+  }
+  num.innerHTML='';
+  if(n){num.appendChild(document.createTextNode('or text START to '));num.appendChild(el('b',null,n))}
+  else num.textContent='Number coming soon';
+ }
+ getJSON('/api/config').then(setCTA).catch(function(){setCTA(null)});
+
+ /* stats */
+ function fmt(v){return typeof v==='number'?v.toLocaleString():'–'}
+ function loadStats(){
+  getJSON('/api/stats').then(function(s){
+   $('sArmed').textContent=fmt(s.armed);$('sDone').textContent=fmt(s.done);$('sFired').textContent=fmt(s.fired);
+   $('pillArmed').textContent=fmt(s.armed);
+  }).catch(function(){});
+ }
+ loadStats();setInterval(loadStats,15000);
+
+ /* live mirror */
+ var mirror=$('mirror'),lastSig='';
+ function ago(iso){
+  var t=Date.parse(iso);if(!t)return '';
+  var s=Math.max(0,(Date.now()-t)/1000);
+  if(s<60)return 'just now';if(s<3600)return Math.floor(s/60)+'m ago';
+  if(s<86400)return Math.floor(s/3600)+'h ago';
+  return new Date(t).toLocaleDateString();
+ }
+ function renderTurns(turns){
+  var sig=JSON.stringify(turns);
+  if(sig===lastSig)return;lastSig=sig;
+  mirror.innerHTML='';
+  if(!turns.length){mirror.appendChild(el('div','empty','No messages yet — be the first to arm a task.'));return}
+  turns.forEach(function(t){
+   var me=t.role==='user';
+   mirror.appendChild(el('div','msg '+(me?'user':'bot'),String(t.text||'')));
+   var w=ago(t.at);if(w)mirror.appendChild(el('div','when'+(me?' r':''),w));
+  });
+ }
+ function loadTurns(){
+  getJSON('/api/turns').then(function(d){renderTurns((d&&Array.isArray(d.turns))?d.turns.slice(-5):[])})
+  .catch(function(){if(!lastSig){lastSig='x';mirror.innerHTML='';mirror.appendChild(el('div','empty','No messages yet — be the first to arm a task.'))}});
+ }
+ loadTurns();setInterval(loadTurns,5000);
+
+ /* brain */
+ var input=$('brainIn'),btn=$('brainBtn'),out=$('brainOut'),playTimer=null;
+ Array.prototype.forEach.call(document.querySelectorAll('.chip'),function(c){
+  c.addEventListener('click',function(){input.value=c.textContent.replace(/^\S+\s/,'');input.focus()});
+ });
+ function renderPlan(p){
+  var box=el('div','plan');
+  var h=el('h3',null,p.title||'Your task');
+  var sev=String(p.severity||'').toLowerCase();
+  if(sev)h.appendChild(el('span','sev '+(/^(low|medium|high)$/.test(sev)?sev:'medium'),sev));
+  box.appendChild(h);
+  var meta=[];if(p.deadline_human)meta.push('⏰ '+p.deadline_human);if(p.loss)meta.push('💸 '+p.loss);
+  if(meta.length)box.appendChild(el('div','meta',meta.join('  ·  ')));
+  var ul=el('ul','ladder play');
+  var steps=Array.isArray(p.steps)?p.steps:[];
+  steps.forEach(function(s){
+   var lv=Math.min(5,Math.max(1,parseInt(s.level,10)||1));
+   var li=el('li');li.dataset.level=lv;
+   li.appendChild(el('span','d c'+lv));
+   li.appendChild(el('div','l',(s.emoji?s.emoji+' ':'')+(s.label||'Level '+lv)));
+   if(s.when_human)li.appendChild(el('div','w',s.when_human));
+   ul.appendChild(li);
+  });
+  if(steps.length)box.appendChild(ul);
+  if(p.plan_b)box.appendChild(el('div','planb','🔴 Plan B: '+p.plan_b));
+  out.appendChild(box);
+  play(ul,steps);
+ }
+ var says={1:'All calm. I\'ll remind you. 🙂',2:'Prepping your pack… 👀',3:'Alarm time! Get ready! ⏰',4:'No "done"?! Calling your backup! 🚨',5:'Damage control mode. I\'ve got options. 🧯'};
+ function play(ul,steps){
+  clearInterval(playTimer);
+  var lis=ul.querySelectorAll('li'),i=0;
+  if(!lis.length)return;
+  function step(){
+   if(i>=lis.length){clearInterval(playTimer);ul.classList.remove('play');setTimeout(function(){mood(1,'Reply "done" anytime and I stand down. ✅')},1500);return}
+   var li=lis[i];li.classList.add('seen','on');
+   var lv=+li.dataset.level;mood(lv,says[lv]);i++;
+  }
+  step();playTimer=setInterval(step,1100);
+ }
+ $('brainForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  var text=input.value.trim();
+  if(!text){input.focus();return}
+  btn.disabled=true;btn.textContent='Thinking…';
+  out.innerHTML='';
+  var load=el('div','msg bot');load.innerHTML='<span class="dots"><span></span><span></span><span></span></span>';
+  out.appendChild(load);
+  mood(2,'Hmm, let me think… 🤔');
+  getJSON('/api/brain',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:text})})
+  .then(function(d){
+   out.innerHTML='';
+   var chat=el('div','chat');
+   chat.appendChild(el('div','msg user',text));
+   chat.appendChild(el('div','msg bot',(d&&d.reply)||'(no reply)'));
+   out.appendChild(chat);
+   if(d&&d.plan&&typeof d.plan==='object')renderPlan(d.plan);else mood(1,'Got it! 🙂');
+  })
+  .catch(function(){
+   out.innerHTML='';
+   out.appendChild(el('div','err','Sparky couldn\'t reach the brain just now. Try again in a moment.'));
+   mood(1,'Oops, my brain is napping. Try again? 😅');
+  })
+  .then(function(){btn.disabled=false;btn.textContent='🧠 Plan it'});
+ });
+})();
+</script>
+<script src="/u.js" defer></script>
+</body>
+</html>
