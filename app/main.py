@@ -64,6 +64,11 @@ async def stats():
     return engine.stats()
 
 
+@app.get("/api/live")
+async def live():
+    return engine.live()
+
+
 class BrainIn(BaseModel):
     text: str = ""
 

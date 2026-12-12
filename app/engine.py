@@ -321,6 +321,33 @@ def stats() -> dict:
     }
 
 
+def live() -> dict:
+    """Current state of the most urgent fire, for the companion page mascot. Redacted, no chat ids."""
+    with db.conn() as c:
+        task = c.execute(
+            "SELECT * FROM tasks WHERE status IN ('firing','armed') "
+            "ORDER BY CASE status WHEN 'firing' THEN 0 ELSE 1 END, deadline_at LIMIT 1"
+        ).fetchone()
+        if task is None:
+            recent = c.execute(
+                "SELECT * FROM tasks WHERE status IN ('done','fired') AND created_at >= ? ORDER BY id DESC LIMIT 1",
+                (db.iso(db.now_utc() - timedelta(minutes=30)),),
+            ).fetchone()
+            if recent is None:
+                return {"level": 0, "title": "", "deadline_human": "", "status": "idle"}
+            task = recent
+        ran = c.execute(
+            "SELECT MAX(level) m FROM steps WHERE task_id=? AND status='ran'", (task["id"],)
+        ).fetchone()["m"] or 0
+    level: int | str = "done" if task["status"] == "done" else (5 if task["status"] == "fired" else ran)
+    return {
+        "level": level,
+        "title": redact(task["title"]),
+        "deadline_human": human(datetime.fromisoformat(task["deadline_at"])),
+        "status": task["status"],
+    }
+
+
 def turns(limit: int = 5) -> list[dict]:
     with db.conn() as c:
         rows = c.execute("SELECT role, text, at FROM turns ORDER BY id DESC LIMIT ?", (limit,)).fetchall()

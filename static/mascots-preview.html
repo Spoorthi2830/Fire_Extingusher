@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fire Extinguisher mascots — preview</title>
+<link rel="stylesheet" href="mascots.css">
+<style>
+  body { font-family: Nunito, system-ui, sans-serif; color: #14121a; background: #fff; margin: 24px; }
+  h2 { margin: 28px 0 10px; font-size: 18px; }
+  .row { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-end; }
+  .cell { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px; border-radius: 14px; background: #F6F7FB; }
+  .cell small { font-size: 11px; color: #555; }
+  table { border-collapse: collapse; }
+  td, th { padding: 6px 8px; text-align: center; font-size: 11px; vertical-align: bottom; }
+  .scenes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .scenes h3 { margin: 0 0 6px; font-size: 13px; }
+</style>
+</head>
+<body>
+<h1>Hydro &amp; Ember</h1>
+<h2>Hydro poses</h2><div class="row" id="poses"></div>
+<h2>Hydro colors</h2><div class="row" id="colors"></div>
+<h2>Ember stage × mood</h2><table id="grid"></table>
+<h2>Scenes</h2><div class="scenes" id="scenes"></div>
+<script src="mascots.js"></script>
+<script>
+  var $ = function (id) { return document.getElementById(id); };
+  FE.poses.forEach(function (p) { $('poses').insertAdjacentHTML('beforeend', '<div class="cell">' + FE.hydro(p, 110) + '<small>' + p + '</small></div>'); });
+  ['#2F6BFF', '#E8412C', '#18A46B', '#7A4CFF'].forEach(function (c) { $('colors').insertAdjacentHTML('beforeend', '<div class="cell">' + FE.hydro('wave', 80, c) + '<small>' + c + '</small></div>'); });
+  var g = '<tr><th></th>' + FE.moods.map(function (m) { return '<th>' + m + '</th>'; }).join('') + '</tr>';
+  FE.stages.forEach(function (s) {
+    g += '<tr><th>' + s + '</th>' + FE.moods.map(function (m) { return '<td>' + FE.ember(s, m, 64) + '</td>'; }).join('') + '</tr>';
+  });
+  $('grid').innerHTML = g;
+  FE.scenes.forEach(function (n) {
+    var d = document.createElement('div');
+    d.innerHTML = '<h3>' + n + '</h3><div></div>';
+    $('scenes').appendChild(d);
+    FE.mount(d.lastChild, n, {});
+  });
+  [0, 1, 2, 3, 4, 5, 'done', 'catch'].forEach(function (l) { console.log('level', l, '->', FE.levelScene(l)); });
+</script>
+</body>
+</html>
