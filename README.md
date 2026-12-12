@@ -8,6 +8,21 @@ backup buddy you picked in advance. You can veto that at any time.
 
 Built on the [Linq](https://linqapp.com) partner API for the Merry Shipmas *"One Text Away"* challenge.
 
+![Fire Extinguisher companion page: home screen and the escalation ladder](docs/images/companion-desktop.png)
+
+---
+
+## Screens
+
+<table>
+  <tr>
+    <td align="center" width="25%"><img src="docs/images/phone-home.png" alt="Home screen with the START button"><br><b>Home</b><br><sub>One tap to text START</sub></td>
+    <td align="center" width="25%"><img src="docs/images/phone-brain.png" alt="Try the brain: a task parsed into a plan"><br><b>Brain</b><br><sub>Type a task, see the plan it would make</sub></td>
+    <td align="center" width="25%"><img src="docs/images/phone-ladder.png" alt="Escalation ladder at the Fire! step"><br><b>Ladder</b><br><sub>Every step of the escalation</sub></td>
+    <td align="center" width="25%"><img src="docs/images/phone-fire.png" alt="Demo: Plan B veto countdown"><br><b>Demo</b><br><sub>The veto window before Plan B</sub></td>
+  </tr>
+</table>
+
 ---
 
 ## How it works
@@ -42,6 +57,14 @@ clients, rent…) get the full ladder. The timings compress automatically for sh
 
 **It never books, pays or logs in as you.** It only sends messages.
 
+## Meet Hydro and Ember
+
+Hydro is your calm co-pilot. Ember is the deadline: a sleepy spark while there's time, a full blaze once it
+passes. Together they show how urgent a task is at a glance. Both are drawn in code as SVG in
+[`static/mascots.js`](static/mascots.js), with no image assets. See every pose at `/static/mascots-preview.html`.
+
+![Hydro's poses and colours, and Ember's stages and moods](docs/images/mascots.png)
+
 ## Commands
 
 | You text | It does |
@@ -75,7 +98,8 @@ clients, rent…) get the full ladder. The timings compress automatically for sh
 | [`app/linq.py`](app/linq.py) | Linq partner API v3 client (dry-runs when no key is set) |
 | [`app/redact.py`](app/redact.py) | Strips phone numbers, emails, UPI IDs and buddy codes from anything shown publicly |
 | [`app/db.py`](app/db.py) | SQLite schema and helpers |
-| [`static/index.html`](static/index.html) | Single-file companion page |
+| [`static/index.html`](static/index.html) | Companion page: two phones on desktop, a full-screen app on mobile |
+| [`static/mascots.js`](static/mascots.js) | Hydro and Ember mascots and their animated scenes |
 
 ## API
 
@@ -83,6 +107,7 @@ clients, rent…) get the full ladder. The timings compress automatically for sh
 |---|---|
 | `GET /` | Companion page: one-tap `sms:` START button, live mirror, try-the-brain box |
 | `GET /api/health` | Health check |
+| `GET /api/live` | Redacted state of the most urgent task, which drives the home-screen mascot scene |
 | `GET /api/turns` | Last 5 conversation turns, redacted |
 | `POST /api/brain` | `{"text": "..."}` → the parsed plan as a dry run. Nothing is sent |
 | `GET /api/stats` · `GET /api/config` · `GET /u.js` | Page data and telemetry snippet |
