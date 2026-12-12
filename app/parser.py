@@ -14,8 +14,8 @@ from pydantic import BaseModel, Field
 
 log = logging.getLogger("parser")
 IST = ZoneInfo("Asia/Kolkata")
-MODEL = "claude-opus-5-5"
-OPENROUTER_MODEL = "anthropic/claude-opus-5.5"
+MODEL = os.getenv("CLAUDE_MODEL", "claude-haiku-5-5")
+OPENROUTER_MODEL = "anthropic/claude-haiku-5.5"
 
 
 def _client_and_model():
@@ -58,7 +58,7 @@ async def _claude_parse(text: str, now: datetime) -> TaskParse | None:
             return None
         resp = await client.messages.parse(
             model=model,
-            max_tokens=800,
+            max_tokens=1500,
             system=SYSTEM,
             messages=[{
                 "role": "user",

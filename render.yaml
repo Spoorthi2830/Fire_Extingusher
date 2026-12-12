@@ -16,7 +16,7 @@ services:
       - key: ANTHROPIC_API_KEY
         sync: false        # optional: Claude parsing; without it a deterministic parser is used
       - key: OPENROUTER_API_KEY
-        sync: false        # optional alternative to ANTHROPIC_API_KEY: Claude Opus 5.5 via OpenRouter
+        sync: false        # optional alternative to ANTHROPIC_API_KEY: Claude Haiku 5.5 via OpenRouter (set OPENROUTER_MODEL=anthropic/claude-sonnet-5.5 to upgrade)
       - key: MS_TELEMETRY_KEY
         sync: false        # optional: Merry Shipmas user-counter key (from /ms/build "Connect your app")
       - key: HASH_SECRET
