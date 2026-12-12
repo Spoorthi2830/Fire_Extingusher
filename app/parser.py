@@ -15,6 +15,22 @@ from pydantic import BaseModel, Field
 log = logging.getLogger("parser")
 IST = ZoneInfo("Asia/Kolkata")
 MODEL = "claude-opus-5-5"
+OPENROUTER_MODEL = "anthropic/claude-opus-5.5"
+
+
+def _client_and_model():
+    """Direct Anthropic key wins; otherwise route through OpenRouter's Anthropic-compatible endpoint."""
+    import anthropic
+
+    if os.getenv("ANTHROPIC_API_KEY"):
+        return anthropic.AsyncAnthropic(timeout=15.0, max_retries=0), MODEL
+    key = (os.getenv("OPENROUTER_API_KEY") or "").strip().strip('"')
+    if key:
+        client = anthropic.AsyncAnthropic(
+            base_url="https://openrouter.ai/api", api_key=None, auth_token=key, timeout=15.0, max_retries=0
+        )
+        return client, os.getenv("OPENROUTER_MODEL", OPENROUTER_MODEL)
+    return None, None
 
 
 class TaskParse(BaseModel):
@@ -36,15 +52,13 @@ SYSTEM = (
 
 
 async def _claude_parse(text: str, now: datetime) -> TaskParse | None:
-    if not os.getenv("ANTHROPIC_API_KEY"):
-        return None
     try:
-        import anthropic
-
-        client = anthropic.AsyncAnthropic(timeout=9.0, max_retries=0)
+        client, model = _client_and_model()
+        if client is None:
+            return None
         resp = await client.messages.parse(
-            model=MODEL,
-            max_tokens=2000,
+            model=model,
+            max_tokens=800,
             system=SYSTEM,
             messages=[{
                 "role": "user",

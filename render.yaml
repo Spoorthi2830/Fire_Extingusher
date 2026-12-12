@@ -15,6 +15,8 @@ services:
         sync: false        # your Linq number in E.164, e.g. +15550101234 (shown on the page + sms: START button)
       - key: ANTHROPIC_API_KEY
         sync: false        # optional: Claude parsing; without it a deterministic parser is used
+      - key: OPENROUTER_API_KEY
+        sync: false        # optional alternative to ANTHROPIC_API_KEY: Claude Opus 5.5 via OpenRouter
       - key: MS_TELEMETRY_KEY
         sync: false        # optional: Merry Shipmas user-counter key (from /ms/build "Connect your app")
       - key: HASH_SECRET
